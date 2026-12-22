@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from media_workspace import cli
 from media_workspace.catalog import ensure_catalog
@@ -111,6 +112,30 @@ class RawPairsTest(unittest.TestCase):
         self.place(HEIC, "IMG_1.heic")
         self.assertEqual(self.imported(self.shoot)["raw_pairs_made"], 0)
         self.assertEqual(len(self.names()), 3)
+
+    def test_reimport_pairs_existing_photos_in_jpg_and_raw_folders(self) -> None:
+        self.place(DNG, "DSC_0001.dng", self.shoot / "raw")
+        self.place(JPG, "dsc_0001.jpg", self.shoot / "JPG")
+        # Simulate a catalog that indexed both photos before it knew this layout.
+        with patch("media_workspace.reverse_lookup.pair_asset", return_value=False):
+            self.imported(self.shoot)
+        self.assertEqual(self.names(), ["DSC_0001.dng", "dsc_0001.jpg"])
+
+        result = resolve_image_batch(self.connection, [self.shoot], refresh=True, skip_unchanged=True)
+        self.assertEqual(result["raw_pairs_made"], 1)
+        self.assertEqual(self.names(), ["dsc_0001.jpg"])
+
+    def test_sibling_pairing_requires_one_candidate_per_side_in_the_same_shoot(self) -> None:
+        self.place(DNG, "IMG_1.dng", self.shoot / "raw")
+        other_shoot = self.root / "OtherShoot"
+        other_shoot.mkdir()
+        self.place(JPG, "IMG_1.jpg", other_shoot / "jpg")
+        self.assertEqual(self.imported(self.root)["raw_pairs_made"], 0)
+
+        self.place(JPG, "IMG_1.jpg", self.shoot / "jpg")
+        self.place(HEIC, "IMG_1.heic", self.shoot / "jpg")
+        self.assertEqual(self.imported(self.shoot)["raw_pairs_made"], 0)
+        self.assertEqual(len(self.names()), 4)
 
     def test_shots_apart_in_time_are_not_a_pair(self) -> None:
         jpg = self.place(JPG, "DSC_0004.jpg")
