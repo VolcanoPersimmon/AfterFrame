@@ -1,6 +1,7 @@
 """Same-shot RAW+JPG pairs (docs/raw-jpg-pairing-plan.md).
 
-A camera that writes RAW+JPG leaves two files with one name side by side.
+A camera that writes RAW+JPG leaves two files with one name. They can also
+be organized into sibling jpg/ and raw/ folders below the same folder.
 Every such pair is recorded here as it is imported; whether the library
 shows it as one photo is the catalog's `raw_pairs` setting ("merge", the
 default, or "separate"), so the choice can change any time without
@@ -149,28 +150,51 @@ _CANDIDATE_SQL = """
 
 def pair_asset(connection: sqlite3.Connection, asset_id: str) -> bool:
     """Pair this photo with its other half, if it has exactly one: same
-    folder, same name but for the case and the extension, one RAW and one
-    JPG/HEIF, shot within MAX_CAPTURE_GAP_SECONDS when both say when. A photo
-    already in a pair, or in one split by an earlier build, is left alone. True when a
-    pair was made. Does not commit."""
+    folder or sibling jpg/ and raw/ folders, same name but for the case and
+    extension, and shot within MAX_CAPTURE_GAP_SECONDS when both say when.
+    A photo already in a pair, or in one split by an earlier build, is left
+    alone. True when a pair was made. Does not commit."""
     row = connection.execute(
         "SELECT asset_id, asset_type, canonical_path, stem, stem_key, meta_capture_time FROM assets WHERE asset_id = ?",
         (asset_id,),
     ).fetchone()
-    if row is None or _side(row) is None:
+    if row is None:
         return False
+    side = _side(row)
+    if side is None:
+        return False
+
     folder = Path(str(row["canonical_path"])).parent
     name = str(row["stem"]).casefold()
-    raws: list[sqlite3.Row] = []
-    covers: list[sqlite3.Row] = []
+    own_subfolder, other_subfolder = ("raw", "jpg") if side == "raw" else ("jpg", "raw")
+    local: list[tuple[sqlite3.Row, str]] = []
+    sibling: list[tuple[sqlite3.Row, str]] = []
     for candidate in connection.execute(_CANDIDATE_SQL, (row["stem_key"],)):
-        if str(candidate["stem"]).casefold() != name or Path(str(candidate["canonical_path"])).parent != folder:
+        if str(candidate["stem"]).casefold() != name:
             continue
-        side = _side(candidate)
-        if side == "raw":
-            raws.append(candidate)
-        elif side == "cover":
-            covers.append(candidate)
+        candidate_folder = Path(str(candidate["canonical_path"])).parent
+        candidate_side = _side(candidate)
+        if candidate_side is None:
+            continue
+        if candidate_folder == folder:
+            local.append((candidate, candidate_side))
+        elif (
+            folder.name.casefold() == own_subfolder
+            and candidate_folder.parent == folder.parent
+            and candidate_folder.name.casefold() in (own_subfolder, other_subfolder)
+        ):
+            sibling.append((candidate, candidate_side))
+
+    # Keep same-folder pairing as before. Across folders, each folder must
+    # contain only its own half of the pair, so neither half has a local rival.
+    candidates = local
+    if (
+        len(local) == len(sibling) == 1
+        and Path(str(sibling[0][0]["canonical_path"])).parent.name.casefold() == other_subfolder
+    ):
+        candidates = local + sibling
+    raws = [candidate for candidate, kind in candidates if kind == "raw"]
+    covers = [candidate for candidate, kind in candidates if kind == "cover"]
     if len(raws) != 1 or len(covers) != 1:
         return False
     raw, cover = raws[0], covers[0]
