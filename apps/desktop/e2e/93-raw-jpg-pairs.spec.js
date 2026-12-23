@@ -1,5 +1,6 @@
 // Same-shot RAW+JPG pairs (docs/raw-jpg-pairing-plan.md): a camera's RAW and
-// JPG of one shot, imported from the same folder, are one photo. Rating it
+// JPG of one shot, imported from the same folder or sibling jpg/ and raw/
+// folders, are one photo. Rating it
 // rates both; Settings ▸ Library shows them as two again, with the stars
 // they were given, and merging folds them again. There is no per-photo split
 // (as in Lightroom): a wrong pair is fixed by showing pairs separately.
@@ -19,8 +20,8 @@ let dir;
 
 const callTool = (name, args) => mcpTool(ctx.mcpPort, name, args);
 
-async function importAndWait() {
-  let status = await callTool("import_directory", { image_dirs: [dir] });
+async function importAndWait(source = dir) {
+  let status = await callTool("import_directory", { image_dirs: [source] });
   const deadline = Date.now() + 120_000;
   while (!status.done && Date.now() < deadline) {
     await sleep(1000);
@@ -161,4 +162,31 @@ test("shown separately, both photos are there with their stars, and merging fold
   await setMergedInSettings(true);
   await expect(card(rawId)).toHaveCount(0, { timeout: 15_000 });
   expect(await ratingOf(rawId)).toBe(2);
+});
+
+test("a shot in sibling jpg and raw folders appears once and keeps both originals", async () => {
+  test.setTimeout(150_000);
+  const date = path.join(dir, "26-09-06");
+  const rawDir = path.join(date, "raw");
+  const jpgDir = path.join(date, "jpg");
+  const rawPath = path.join(rawDir, "DSC_0010.DNG");
+  const jpgPath = path.join(jpgDir, "dsc_0010.jpg");
+  fs.mkdirSync(rawDir, { recursive: true });
+  fs.mkdirSync(jpgDir, { recursive: true });
+  fs.copyFileSync(path.join(RAW_FIXTURES, "luna-evening.dng"), rawPath);
+  fs.copyFileSync(path.join(RAW_FIXTURES, "luna-evening.jpg"), jpgPath);
+
+  await importAndWait(rawDir);
+  const raw = (await shoot()).get("DSC_0010.DNG");
+  await expect(card(raw.asset_id)).toBeVisible({ timeout: 15_000 });
+  await importAndWait(jpgDir);
+
+  const jpg = (await shoot()).get("dsc_0010.jpg");
+  await expect(card(jpg.asset_id).locator("[data-raw-pair-badge]")).toHaveText("JPG+RAW");
+  await expect(card(raw.asset_id)).toHaveCount(0);
+  await selectCard(jpg.asset_id);
+  await expect(ctx.window.getByTestId("inspector-raw-pair")).toContainText("DSC_0010.DNG");
+  expect(jpg.pair_raw_asset_id).toBe(raw.asset_id);
+  expect(fs.existsSync(rawPath)).toBe(true);
+  expect(fs.existsSync(jpgPath)).toBe(true);
 });
