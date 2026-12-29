@@ -206,6 +206,28 @@
     "chatgptUsage": "用量上限"
   },
   "library": {
+    "recovery": {
+      "title": "图库恢复演练",
+      "hint": "将图库记录、预览和库内编辑文件保存为带日期的快照，再到新的临时文件夹试恢复。当前图库保持不变，原片和库外编辑文件需另行备份。",
+      "create": "保存快照并演练…",
+      "open": "从已有快照演练…",
+      "working": "正在准备并检查临时副本，可以先关闭设置。",
+      "busy": "另一项恢复演练正在进行，请稍后重试。",
+      "saveFailed": "快照保存失败。请选择图库以外的可写文件夹，并检查磁盘空间和图库文件。",
+      "restoreFailed": "试恢复失败。请检查快照是否完整、图库版本是否兼容，以及临时磁盘空间是否充足。",
+      "failed": "恢复演练未完成，请检查可用空间后重试。",
+      "verified": "临时图库已通过数据库完整性和关联检查",
+      "summary": "资产 {{assets}} · RAW+JPG 配对 {{pairs}} · 已评分 {{rated}} · 有标签 {{tagged}} · 合集 {{collections}} · 编辑版本 {{versions}}",
+      "present": "所有记录对应的文件均可在预期路径找到。",
+      "missing": "需重新定位的路径（{{count}}）",
+      "offline": "磁盘离线（{{count}}）",
+      "unknown": "暂时无法核实（{{count}}）",
+      "previous": "上一页",
+      "next": "下一页",
+      "snapshot": "显示快照",
+      "restored": "显示临时图库",
+      "cleanup": "临时副本仍引用相同的外部文件，检查后可删除临时副本。"
+    },
     "currentCatalog": "当前图库",
     "catalogScratch": "临时图库",
     "catalogScratchHint": "未保存的工作图库。新建或打开一个图库即可持久化到磁盘。",
