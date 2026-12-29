@@ -1,4 +1,6 @@
 {
+  "snapshotDestination": "选择保存图库快照的文件夹",
+  "snapshotOpen": "选择要试恢复的图库快照",
   "relinkTitle": "重新连接文件",
   "relinkMessage": "选择被移动或重命名的原始文件",
   "relinkFolderTitle": "从文件夹重新连接",

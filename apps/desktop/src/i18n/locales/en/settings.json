@@ -206,6 +206,28 @@
     "chatgptUsage": "Usage Limits"
   },
   "library": {
+    "recovery": {
+      "title": "Catalog recovery drill",
+      "hint": "Save a dated snapshot of this catalog, including previews and edits stored inside it. Back up originals and external edits separately. The test restores into a new temporary folder and leaves the open catalog unchanged.",
+      "create": "Save snapshot and test…",
+      "open": "Test existing snapshot…",
+      "working": "Preparing and checking a temporary copy… You can close Settings.",
+      "busy": "Another recovery drill is running. Try again when it finishes.",
+      "saveFailed": "Could not save the snapshot. Choose a writable folder outside any catalog and check disk space and catalog files.",
+      "restoreFailed": "The trial restore failed. Check that the snapshot is complete, the catalog version matches and there is enough temporary space.",
+      "failed": "The recovery drill could not finish. Check available space and try again.",
+      "verified": "Temporary catalog passed database and relationship checks",
+      "summary": "Assets {{assets}} · RAW+JPG pairs {{pairs}} · Rated {{rated}} · Tagged {{tagged}} · Collections {{collections}} · Versions {{versions}}",
+      "present": "All recorded files are accessible at their expected paths.",
+      "missing": "Paths to relink ({{count}})",
+      "offline": "Drive offline ({{count}})",
+      "unknown": "Could not verify ({{count}})",
+      "previous": "Previous",
+      "next": "Next",
+      "snapshot": "Show snapshot",
+      "restored": "Show temporary catalog",
+      "cleanup": "You can delete the temporary copy after review. It still references the same external files."
+    },
     "currentCatalog": "Current catalog",
     "catalogScratch": "Scratch catalog",
     "catalogScratchHint": "Unsaved working library. Create or open a catalog to persist it on disk.",

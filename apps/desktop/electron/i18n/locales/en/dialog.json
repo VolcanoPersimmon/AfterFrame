@@ -1,4 +1,6 @@
 {
+  "snapshotDestination": "Choose a folder for the catalog snapshot",
+  "snapshotOpen": "Choose a catalog snapshot to test",
   "relinkTitle": "Relink to file",
   "relinkMessage": "Choose the moved or renamed original file",
   "relinkFolderTitle": "Relink from folder",

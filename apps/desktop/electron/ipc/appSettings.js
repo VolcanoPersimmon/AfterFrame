@@ -22,6 +22,9 @@ function cacheDirs(userData) {
 function register({
   ipcMain,
   shell,
+  dialogs,
+  commands,
+  t,
   getUserDataPath,
   catalog,
   readAppSettings,
@@ -31,6 +34,40 @@ function register({
 }) {
   const storage = createStorageReader(() => catalog.path(), getUserDataPath, cacheDirs);
   ipcMain.handle("app:catalog-storage", storage);
+
+  // Keep the last report available if Settings is closed during a long copy.
+  // Only the native picker supplies paths. Recheck the active catalog after it.
+  let recovery;
+  ipcMain.handle("app:catalog-recovery", async (event, action) => {
+    const current = catalog.path();
+    if (!current) return null;
+    if (action === "status") {
+      if (recovery?.catalog !== current) return null;
+      return recovery.pending ? { pending: true } : recovery.report;
+    }
+    if (action !== "create" && action !== "open") return null;
+    if (recovery?.pending) return { error: "busy" };
+    const create = action === "create";
+    const picked = await dialogs.showOpenDialogFor(event, create ? {
+      title: t()("dialog.snapshotDestination"),
+      properties: ["openDirectory", "createDirectory"],
+    } : {
+      title: t()("dialog.snapshotOpen"),
+      properties: ["openFile"],
+      filters: [{ name: "AfterFrame", extensions: ["afsnapshot"] }],
+    });
+    if (picked.canceled || !picked.filePaths[0] || catalog.path() !== current) return null;
+    if (recovery?.pending) return { error: "busy" };
+    recovery = { pending: true, catalog: current };
+    try {
+      recovery.report = await commands.catalogRecovery(create, picked.filePaths[0]);
+    } catch {
+      recovery.report = { error: "failed" };
+    } finally {
+      recovery.pending = false;
+    }
+    return recovery.report;
+  });
 
   // Open an app cache directory in Finder / Explorer (for manual cleanup).
   ipcMain.handle("app:open-cache-dir", (_event, kind) => {

@@ -56,3 +56,35 @@ test("shortcuts: sanitized on the way in and out, saving reinstalls the menu", a
   await handlers.get("app:set-menu-accelerators")({}, undefined);
   assert.equal(menu.accelerators, true, "anything but false means on");
 });
+
+test("catalog drill: a picker cannot run on a switched catalog, and a pending report follows only its own catalog", async () => {
+  let current = "A";
+  let finish;
+  const handlers = new Map();
+  const calls = [];
+  const dialogs = { showOpenDialogFor: async () => ({ filePaths: ["folder"] }) };
+  register({
+    ipcMain: { handle: (c, fn) => handlers.set(c, fn) },
+    appShell: {}, catalog: { path: () => current }, dialogs, t: () => (key) => key,
+    commands: { catalogRecovery: (...args) => {
+      calls.push(args);
+      return new Promise((resolve) => { finish = resolve; });
+    } },
+  });
+  const request = (action) => handlers.get("app:catalog-recovery")({}, action);
+  const switched = request("create");
+  current = "B";
+  assert.equal(await switched, null);
+  assert.equal(await request("/arbitrary/path"), null);
+  const saving = request("create");
+  await Promise.resolve();
+  assert.deepEqual(await request("status"), { pending: true });
+  assert.deepEqual(await request("open"), { error: "busy" });
+  assert.deepEqual(calls, [[true, "folder"]]);
+  current = "A";
+  finish({ snapshot: "saved" });
+  await saving;
+  assert.equal(await request("status"), null);
+  current = "B";
+  assert.deepEqual(await request("status"), { snapshot: "saved" });
+});

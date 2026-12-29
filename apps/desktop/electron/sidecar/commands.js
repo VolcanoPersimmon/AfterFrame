@@ -253,6 +253,12 @@ function createSidecarCommands(callJson, callJsonOneShot = callJson, callText, w
       ]);
     },
 
+    // Large archives and offline volumes must not block browsing or imports.
+    catalogRecovery(create, file) {
+      return callJsonOneShot(["catalog-recovery", create ? "--destination" : "--snapshot", file],
+        60 * 60_000, { background: true });
+    },
+
     // ── Missing-original handling ────────────────────────────────────────
     // `under`: only the files in that folder on disk and below (a folder's
     // Sync). `paths`: only the assets whose original is one of these files.

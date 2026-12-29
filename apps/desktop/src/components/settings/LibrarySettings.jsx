@@ -7,6 +7,7 @@ import { baseName, fileName } from "../../utils/format";
 import { Group, FieldRow, Toggle, SecondaryButton, IconActionButton } from "./SettingsPrimitives";
 import { settingsGroups } from "../../../features/index.js";
 import { FORMATS } from "../../../shared/formats.mjs";
+import CatalogRecovery from "./CatalogRecovery";
 import CatalogStorage from "./CatalogStorage";
 import { setRawPairsMode } from "../../hooks/rawPairsNotice";
 
@@ -221,6 +222,7 @@ export default function LibrarySettings({ onModels, info, summary, onSwitchCatal
           </SecondaryButton>
         </FieldRow>
       </Group>
+      {catalogPath && api.has("catalogRecovery") && <CatalogRecovery key={catalogPath} />}
       <Group title={t("library.watchedTitle")} subtitle={t("library.watchedSubtitle")} scope={t("scope.catalog")}>
         {watched.length === 0 ? (
           <div className="py-3 text-[11px] text-muted2">{t("library.noWatched")}</div>

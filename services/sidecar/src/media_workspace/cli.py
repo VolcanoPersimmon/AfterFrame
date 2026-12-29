@@ -511,6 +511,11 @@ def build_parser() -> argparse.ArgumentParser:
     pair_files_p = subparsers.add_parser("raw-pair-files", parents=[common])
     pair_files_p.add_argument("--asset-id", action="append", required=True)
 
+    recovery = subparsers.add_parser("catalog-recovery", parents=[common])
+    action = recovery.add_mutually_exclusive_group(required=True)
+    action.add_argument("--destination", type=Path)
+    action.add_argument("--snapshot", type=Path)
+
     verify_assets_p = subparsers.add_parser("verify-assets", parents=[common])
     verify_assets_p.add_argument("--scope", choices=["all", "image", "raw"], default="all")
     verify_assets_p.add_argument("--under", default=None, help="Only the files in this folder on disk and below")
@@ -1081,6 +1086,12 @@ def main(argv: list[str] | None = None) -> int:
     catalog_free = CATALOG_FREE_HANDLERS.get(args.command)
     if catalog_free is not None:
         return catalog_free(args)
+
+    if args.command == "catalog-recovery":
+        from .catalog_recovery import recover_catalog
+
+        print(json.dumps(recover_catalog(args.catalog, args.destination, args.snapshot)))
+        return 0
 
     # A reference must never initialize, upgrade or repair a catalog. Use
     # only the existing visual index, even if the volume just disconnected.

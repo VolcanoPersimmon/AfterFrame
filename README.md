@@ -62,6 +62,7 @@ The core of AfterFrame — a catalog-based workflow that keeps your originals on
 - **Interface scale** from 80 % to 125 % for the whole window, in Settings → General or with ⌘= / ⌘- / ⌘0 (Ctrl on Windows)
 - **Keyboard shortcuts you can rebind** in Settings → Shortcuts, the menu's included
 - Tools open on the settings you used last, after a restart too: text style, collage canvas and export, Split, LUT strength, AI styles, and the gallery's view and sort
+- **Catalog recovery drill** in Settings → Library saves a dated `.afsnapshot` with ratings, tags, collections, previews and in-catalog edits. It tests the snapshot in a new temporary folder and lists missing or offline paths without switching catalogs. You can test an older snapshot again. Back up originals and external edits separately, and remove the temporary copy after review.
 - **Backup & transfer** your settings to another Mac — AI provider configs, API keys and app preferences export to one passphrase-encrypted file (Settings → General), since keychain-encrypted keys do not survive a plain copy of the settings file
 - Local-first: your files stay on your drives, nothing is uploaded
 

@@ -1168,7 +1168,10 @@ export default function useWorkspace({ dense = false, pushToast, onShowMissing, 
     const fresh = startScope();
     installLoadedScope(fresh, { rows: [] });
     setItems([]);
-    setDetail(null);
+    // A restored catalog has the same asset ids. Clear the old selection
+    // too, or the first photo stays selected with an empty Inspector.
+    setSelectedAssetId(null);
+    void loadDetail(null);
     sourceCheckQueueRef.current.clear();
     setBrowserReady(false);
     setBrowserLoading(false);
