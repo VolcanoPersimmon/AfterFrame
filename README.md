@@ -165,7 +165,7 @@ The core of AfterFrame — a catalog-based workflow that keeps your originals on
 ### Video
 - Index video files alongside photos — each clip is probed for duration, dimensions, and codec on import, and a poster frame is generated automatically
 - Gallery cards show the poster with a duration badge; hover to scrub a keyframe filmstrip without opening anything
-- Full playback in the lightbox via a custom player (play/pause, scrubber, volume, fullscreen, spacebar). On macOS, AVPlayer plays the original file at full resolution, ProRes included, with nothing transcoded
+- Full playback in the lightbox via a custom player (play/pause via frame click or transport button, scrubber, volume, fullscreen; Space toggles the lightbox). On macOS, AVPlayer plays the original file at full resolution, ProRes included, with nothing transcoded
 - On Windows, and on a Mac when AVPlayer can't open a clip: an automatic on-the-fly H.264 proxy for codecs the OS can't decode natively (e.g. 10-bit HEVC), so clips still play back
 
 ### Audio
