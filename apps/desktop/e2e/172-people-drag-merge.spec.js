@@ -103,6 +103,44 @@ test.afterAll(async () => {
   if (ctx) await closeApp(ctx.app, ctx.userDataDir);
 });
 
+test("a locked catalog leaves both groups available for retry", async () => {
+  const db = path.join(catalogDir, "catalog.sqlite3");
+  // Simulate SQLite's error without holding the writer lock through its busy timeout.
+  sqlite(db, `CREATE TRIGGER busy_merge BEFORE UPDATE OF group_id ON person_group_faces
+    BEGIN SELECT RAISE(ABORT, 'database is locked'); END;`);
+  try {
+    await dragTile("person_p1", "person_ann");
+    await w().getByRole("button", { name: "Merge", exact: true }).click();
+    await expect(w().getByText(/The catalog is busy/)).toBeVisible();
+    await expect(tile("person_p1")).toContainText("2 faces");
+    await expect(tile("person_ann")).toContainText("2 faces");
+  } finally {
+    sqlite(db, "DROP TRIGGER busy_merge");
+  }
+});
+
+test("a group replaced during confirmation refreshes the wall without merging", async () => {
+  await dragTile("person_p1", "person_ann");
+  const confirm = w().getByRole("button", { name: "Merge", exact: true });
+  await expect(confirm).toBeVisible();
+  const replaceGroup = (from, to) => sqlite(path.join(catalogDir, "catalog.sqlite3"), `
+    BEGIN;
+    INSERT INTO person_groups (group_id, model_id, model_version, state, subject)
+      SELECT '${to}', model_id, model_version, state, subject FROM person_groups WHERE group_id='${from}';
+    UPDATE person_group_faces SET group_id='${to}' WHERE group_id='${from}';
+    DELETE FROM person_groups WHERE group_id='${from}';
+    COMMIT;
+  `);
+  replaceGroup("person_p1", "replacement");
+  await confirm.click();
+  await expect(w().getByText(/Groups changed\. Select/)).toBeVisible();
+  await expect(tile("replacement")).toContainText("2 faces");
+  await expect(tile("person_ann")).toContainText("2 faces");
+  replaceGroup("replacement", "person_p1");
+  await w().getByRole("button", { name: "Refresh" }).click();
+  await expect(tile("person_p1")).toBeVisible();
+});
+
 test("cross-species drags (cat onto dog or person) are ignored without merging", async () => {
   await dragTile("pet_mochi", "pet_dog", { expectHighlight: false });
   await expect(w().getByRole("button", { name: "Merge", exact: true })).toHaveCount(0);

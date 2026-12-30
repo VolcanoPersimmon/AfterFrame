@@ -306,6 +306,8 @@
     "mergeConfirm": "合并",
     "mergeBack": "返回",
     "renameFailed": "命名失败",
+    "catalogBusy": "图库正忙。请等其他任务结束后刷新再试。",
+    "groupsChanged": "分组已更新。请等扫描结束后重新选择分组。",
     "mergeFailed": "合并失败",
     "deleteGroup": "删除人物组",
     "selectedGroups_other": "已选 {{count}} 组",
