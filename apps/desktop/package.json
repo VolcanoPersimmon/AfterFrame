@@ -50,7 +50,7 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://github.com/YIWANG3/AfterFrame/releases/latest/download"
+        "url": "https://github.com/VolcanoPersimmon/AfterFrame/releases/latest/download"
       }
     ],
     "files": [

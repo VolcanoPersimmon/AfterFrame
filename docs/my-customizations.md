@@ -20,6 +20,7 @@
 | 3 | 人物合并刷新与锁库提示 | `custom/people-merge-refresh` | `apps/desktop/src/utils/peopleError.js`, `apps/desktop/src/hooks/usePeopleGroups.js`, `apps/desktop/src/components/Inspector.jsx`, `apps/desktop/src/i18n/locales/{en,zh-CN}/nav.json`, `apps/desktop/e2e/172-people-drag-merge.spec.js` | `npx playwright test e2e/172-people-drag-merge.spec.js` | 分组失效时自动刷新并提示重选；SQLite 锁库时保留分组并提示稍后重试 |
 | 4 | 三段试剪 → Final Cut | `custom/three-shot-fcpxml` | `apps/desktop/src/components/ThreeShot.jsx`, `apps/desktop/electron/threeShot.js`, `apps/desktop/shared/threeShot.mjs`, `apps/desktop/native/video-tool.swift`, `apps/desktop/e2e/216-three-shot.spec.js`（整合分支已改为 216 避开编号冲突） | `npm run test:electron`；`npm run test:renderer`；`npx playwright test e2e/216-three-shot.spec.js`；实机 Final Cut Pro 导入 `.fcpxml` | Mac 画廊选中 3 个视频右键进入，默认 4/3/5 秒，导出 FCPXML 1.10 链接原片保留原声 |
 | 5 | 图库快照与恢复演练 | `custom/catalog-recovery` | `services/sidecar/src/media_workspace/catalog_recovery.py`, `tests/test_catalog_recovery.py`, `apps/desktop/src/components/settings/CatalogRecovery.jsx`, `apps/desktop/e2e/215-catalog-recovery.spec.js` | `python3 -m unittest tests/test_catalog_recovery.py`；`npx playwright test e2e/215-catalog-recovery.spec.js` | 在图库设置中保存日期快照，并在临时副本中演练恢复 |
+| 6 | 更新源指向个人 Fork | `my-afterframe` | `apps/desktop/package.json` (`build.publish[0].url`) | `node --test electron/updater.test.js` | 改为 `VolcanoPersimmon/AfterFrame`，避免官方 `YIWANG3/AfterFrame` 自动更新覆盖定制版或误升图库 schema |
 
 ## 升级上游新版本的标准步骤
 
