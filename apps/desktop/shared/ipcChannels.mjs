@@ -96,6 +96,8 @@ export const CORE_IPC_METHODS = [
   // (targetPath, bytes, metadataPath, { quality }): the quality a file the main process
   // encodes is written at (a WebP, a PNG for a JPEG).
   ["saveImage", "workspace:save-image", 4],
+  ["inspectThreeShot", "app:inspect-three-shot", 1],
+  ["saveThreeShot", "app:save-three-shot", 1],
   ["savePickList", "workspace:save-pick-list", 1],
   ["planCollectionExport", "workspace:plan-collection-export", 1],
   ["exportCollectionItem", "workspace:export-collection-item", 2],
