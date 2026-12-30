@@ -63,6 +63,24 @@ test.describe("Video assets", () => {
     await expect(window.locator("[data-video-engine]")).toHaveCount(0);
   });
 
+  test("Space opens the selected video and closes its Lightbox without changing selection", async () => {
+    const card = window.locator("[data-gallery-item='true'][data-asset-type='video']").first();
+    const lightbox = window.locator("[data-layer='lightbox']");
+    await card.click();
+    await expect(card).toHaveAttribute("data-selected", "true");
+    await window.keyboard.press("Space");
+    await expect(lightbox).toBeVisible();
+    await expect(window.locator("[data-video-engine]")).toBeVisible();
+    await window.keyboard.press("Space");
+    await expect(lightbox).toHaveCount(0);
+    await expect(card).toHaveAttribute("data-selected", "true");
+    // The same shortcut can immediately open and close the video again.
+    await window.keyboard.press("Space");
+    await expect(window.locator("[data-video-engine]")).toBeVisible();
+    await window.keyboard.press("Space");
+    await expect(lightbox).toHaveCount(0);
+  });
+
   // The 0.5.8 report's gap: the test above passes for a <video> that is
   // mounted but never decodes a frame. The sample is 4K HEVC, like the
   // phone and camera clips the report played.

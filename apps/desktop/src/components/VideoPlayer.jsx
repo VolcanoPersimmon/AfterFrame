@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Play, Pause, Volume2, VolumeX, Maximize2 } from "lucide-react";
-import { keyPressesControl, useOwnsKeys } from "../ui/layers";
 import useNativeVideo from "../hooks/useNativeVideo";
 import api from "../api";
 
@@ -69,19 +68,8 @@ export default function VideoPlayer({ src, nativePath, onError }) {
     else el.requestFullscreen?.().catch(() => {});
   }, []);
 
-  // Spacebar toggles play while a video is open: not while something is open
-  // over the player (Settings, a dialog, a menu: ui/layers.js), and not on a
-  // button the keyboard focused, which Space presses.
-  const ownsKeys = useOwnsKeys();
-  useEffect(() => {
-    function onKey(e) {
-      if (!ownsKeys() || keyPressesControl(e)) return;
-      if (e.code === "Space") { e.preventDefault(); e.stopPropagation(); togglePlay(); }
-    }
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [togglePlay, ownsKeys]);
-
+  // The library owns the lightbox toggle shortcut for videos as for photos.
+  // Playback is controlled by the frame and the transport button.
   const playback = native.enabled ? native : { playing, time, duration, muted };
   const progress = playback.duration > 0 ? (playback.time / playback.duration) * 100 : 0;
 
