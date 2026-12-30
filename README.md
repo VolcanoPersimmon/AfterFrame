@@ -167,6 +167,7 @@ The core of AfterFrame — a catalog-based workflow that keeps your originals on
 - Gallery cards show the poster with a duration badge; hover to scrub a keyframe filmstrip without opening anything
 - Full playback in the lightbox via a custom player (play/pause, scrubber, volume, fullscreen, spacebar). On macOS, AVPlayer plays the original file at full resolution, ProRes included, with nothing transcoded
 - On Windows, and on a Mac when AVPlayer can't open a clip: an automatic on-the-fly H.264 proxy for codecs the OS can't decode natively (e.g. 10-bit HEVC), so clips still play back
+- On Mac, select three videos and right-click **Three-Shot Cut → Final Cut…**. Start with 4, 3 and 5 seconds, capped at each clip’s length. Drag to reorder, set In and Out, then play the three shots together. Choose **Export to Final Cut** and open the `.fcpxml` via **File → Import → XML** in Final Cut Pro. Keep drives connected for the linked originals and their audio.
 
 ### Audio
 

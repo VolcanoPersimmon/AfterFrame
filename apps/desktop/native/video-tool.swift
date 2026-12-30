@@ -4,6 +4,7 @@ import AppKit
 
 // AfterFrame video helper (AVFoundation, no ffmpeg).
 //   probe  <input>                         -> JSON metadata on stdout
+//   timeline <input>                      -> probe plus video range and source timecode
 //   poster <input> <out.jpg> [--max-edge N]
 //   frames <input> <out-dir> [--count N | --interval SECONDS] [--max N] [--max-edge N]
 //
@@ -96,7 +97,33 @@ func copyFrame(_ gen: AVAssetImageGenerator, at seconds: Double) async throws ->
     return try gen.copyCGImage(at: time, actualTime: nil)
 }
 
-func cmd_probe(_ inputPath: String) async {
+// QuickTime timecode samples store a big-endian frame count. Its clock may
+// differ from the video clock (e.g. a 25 fps counter on a 50 fps camera).
+func sourceTimecode(_ asset: AVURLAsset) async throws -> CMTime {
+    guard let tc = try await asset.loadTracks(withMediaType: .timecode).first else { return .zero }
+    let reader = try AVAssetReader(asset: asset)
+    let output = AVAssetReaderTrackOutput(track: tc, outputSettings: nil)
+    guard reader.canAdd(output) else { fail("cannot read timecode", 65) }
+    reader.add(output)
+    guard reader.startReading(), let sample = output.copyNextSampleBuffer(),
+          let format = CMSampleBufferGetFormatDescription(sample),
+          let block = CMSampleBufferGetDataBuffer(sample) else { fail("missing timecode sample", 65) }
+    defer { reader.cancelReading() }
+    let size: Int
+    switch CMFormatDescriptionGetMediaSubType(format) {
+    case kCMTimeCodeFormatType_TimeCode32: size = 4
+    case kCMTimeCodeFormatType_TimeCode64: size = 8
+    default: fail("unsupported timecode", 65)
+    }
+    var raw: UInt64 = 0
+    guard CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: size, destination: &raw) == noErr,
+          let frames = Int32(exactly: UInt64(bigEndian: raw) >> (8 * (8 - size))) else {
+        fail("invalid timecode", 65)
+    }
+    return CMTimeMultiply(CMTimeCodeFormatDescriptionGetFrameDuration(format), multiplier: frames)
+}
+
+func cmd_probe(_ inputPath: String, timeline: Bool = false) async {
     let asset = loadAsset(inputPath)
     let track = await firstVideoTrack(asset)
     let duration = await durationSeconds(asset)
@@ -135,6 +162,18 @@ func cmd_probe(_ inputPath: String) async {
         "codec": codec,
         "hasAudio": hasAudio
     ]
+    if timeline {
+        do {
+            let (range, minimum) = try await track.load(.timeRange, .minFrameDuration)
+            let origin = try await sourceTimecode(asset)
+            guard origin.isNumeric, range.duration.isNumeric else { fail("invalid video timing", 65) }
+            out["duration"] = range.duration.seconds
+            out["minFrame"] = minimum.isNumeric ? minimum.seconds : 0
+            out["origin"] = origin.seconds
+        } catch {
+            fail("failed to load video timing: \(error.localizedDescription)", 65)
+        }
+    }
     out["creationDate"] = creationDate as Any
     let data = try! JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted])
     FileHandle.standardOutput.write(data)
@@ -251,7 +290,7 @@ func cmd_transcode(_ inputPath: String, _ outPath: String) async {
 
 let args = CommandLine.arguments
 guard args.count >= 3 else {
-    fail("usage: video-tool <probe|poster|frames|transcode> <input> [args]", 64)
+    fail("usage: video-tool <probe|timeline|poster|frames|transcode> <input> [args]", 64)
 }
 let sub = args[1]
 let input = args[2]
@@ -260,6 +299,8 @@ let maxEdge = Int(arg("--max-edge") ?? "0") ?? 0
 switch sub {
 case "probe":
     await cmd_probe(input)
+case "timeline":
+    await cmd_probe(input, timeline: true)
 case "poster":
     guard args.count >= 4 else { fail("usage: video-tool poster <input> <out.jpg>", 64) }
     await cmd_poster(input, args[3], maxEdge: maxEdge > 0 ? maxEdge : 1024)

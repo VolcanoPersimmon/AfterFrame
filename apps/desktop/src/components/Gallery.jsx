@@ -8,6 +8,8 @@ import ContactSheet from "./ContactSheet";
 import { contactLayout, groupRuns } from "./contactLayout";
 import { startGalleryDrag, endGalleryDrag } from "./galleryDrag";
 import { useGalleryZoom } from "./useGalleryZoom";
+import api from "../api";
+import ThreeShot from "./ThreeShot";
 import ContextMenu from "./GalleryContextMenu";
 import { CAPTION_HEIGHT, buildGalleryGridLayout, buildJustifiedGalleryLayout, buildTileLayout, buildWaterfallLayout } from "./galleryLayout";
 
@@ -94,6 +96,7 @@ export default function Gallery({
   const containerRef = useRef(null);
   const contentRef = useRef(null);
   const scrollRafRef = useRef(0);
+  const [roughCut, setRoughCut] = useState(null);
   const [contextMenu, setContextMenu] = useState(null);
   const closeContextMenu = useCallback(() => setContextMenu(null), []);
 
@@ -263,7 +266,9 @@ export default function Gallery({
       && items.some((entry) => entry.asset_type === "image" && selectedIdSet.has(entry.asset_id)));
     const hasPhoto = hasImage || item.asset_type === "raw" || (contextAssetIds.length > 1
       && items.some((entry) => entry.asset_type === "raw" && selectedIdSet.has(entry.asset_id)));
-    setContextMenu({ x: event.clientX, y: event.clientY, item, assetIds: contextAssetIds, hasAudio, hasImage, hasPhoto });
+    const videos = api.platform === "darwin" && contextAssetIds.length === 3
+      ? items.filter((entry) => entry.asset_type === "video" && selectedIdSet.has(entry.asset_id)) : [];
+    setContextMenu({ videos, x: event.clientX, y: event.clientY, item, assetIds: contextAssetIds, hasAudio, hasImage, hasPhoto });
   }
 
   useEffect(() => {
@@ -634,6 +639,7 @@ export default function Gallery({
           />
         )}
       </div>
+      {roughCut && <ThreeShot items={roughCut} onClose={() => setRoughCut(null)} />}
       {contextMenu && (
         <ContextMenu
           x={contextMenu.x}
@@ -656,6 +662,7 @@ export default function Gallery({
           onTransferFiles={onTransferFiles ? (mode) => void onTransferFiles(contextMenu.assetIds || [contextMenu.item.asset_id], mode) : undefined}
           onExport={onExport}
           onExportPickList={onExportPickList}
+          onThreeShot={contextMenu.videos.length === 3 ? () => setRoughCut(contextMenu.videos) : undefined}
           onRefreshFromDisk={refreshFromDisk}
           onReveal={() => onReveal?.(contextMenu.assetIds || [contextMenu.item.asset_id])}
           onShowInAllAssets={onShowInAllAssets}

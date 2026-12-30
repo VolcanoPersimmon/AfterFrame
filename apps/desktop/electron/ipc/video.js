@@ -20,6 +20,7 @@ const { spawn } = require("node:child_process");
 const { spawnSafely } = require("../spawnSafely");
 const { canCache } = require("../diskSpace");
 const { pruneToBudget, touch } = require("../media/cacheBudget");
+const { inspectShots, saveTimeline } = require("../threeShot");
 const originals = require("../media/originalFiles");
 
 // A long 4K clip on a slow PC takes minutes to transcode in software.
@@ -32,7 +33,7 @@ const PROXY_BUDGET_BYTES = 2 * 1024 ** 3;
 const KEYFRAMES_BUDGET_BYTES = 256 * 1024 ** 2;
 
 function register({
-  ipcMain, app, media: allowlist, nativeBin, commands, platform = process.platform,
+  ipcMain, app, dialogs, media: allowlist, nativeBin, commands, platform = process.platform,
   videoToolPath = path.join(nativeBin, "video-tool"),
   // No video-tool off macOS: the sidecar runs its commands with FFmpeg, in a
   // process of its own, as the resident one is serial.
@@ -40,6 +41,11 @@ function register({
   timeouts = {},
   budgets = {},
 }) {
+  const inspect = (files) => inspectShots(files, allowlist, videoToolPath);
+  ipcMain.handle("app:inspect-three-shot", (_event, files) => inspect(files));
+  ipcMain.handle("app:save-three-shot", (event, request) =>
+    saveTimeline(request, (options) => dialogs.showSaveDialogFor(event, options), inspect));
+
   const transcodeTimeoutMs = timeouts.transcode ?? TRANSCODE_TIMEOUT_MS;
   const framesTimeoutMs = timeouts.frames ?? FRAMES_TIMEOUT_MS;
   const proxyBudget = budgets.proxies ?? PROXY_BUDGET_BYTES;
