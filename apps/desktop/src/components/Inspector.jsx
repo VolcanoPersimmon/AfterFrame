@@ -1,3 +1,4 @@
+import { peopleError } from "../utils/peopleError";
 import { useEffect, useState } from "react";
 import api from "../api";
 import { useTranslation } from "react-i18next";
@@ -215,7 +216,17 @@ export default function Inspector({ variant = "panel", detail, onOpenFolder, onR
       await action();
       onPeopleChanged?.();
     } catch (err) {
-      pushToast?.({ title: failTitle, message: err?.message || String(err), ttl: 6000, tone: "error" });
+      const { message, stale } = peopleError(err, t);
+      if (stale) {
+        setNamingFace(null);
+        onPeopleChanged?.();
+      }
+      pushToast?.({
+        title: failTitle,
+        message,
+        ttl: 6000,
+        tone: "error",
+      });
       throw err;
     }
   }

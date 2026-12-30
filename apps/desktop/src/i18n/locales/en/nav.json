@@ -333,6 +333,8 @@
     "mergeConfirm": "Merge",
     "mergeBack": "Back",
     "renameFailed": "Couldn’t name person",
+    "catalogBusy": "The catalog is busy. Wait for other tasks to finish, then refresh and try again.",
+    "groupsChanged": "Groups changed. Select the groups again after scanning finishes.",
     "mergeFailed": "Couldn’t merge people",
     "deleteGroup": "Delete person group",
     "selectedGroups_one": "{{count}} group selected",

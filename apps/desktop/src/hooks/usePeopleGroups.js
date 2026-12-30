@@ -1,3 +1,4 @@
+import { peopleError } from "../utils/peopleError";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import api from "../api";
@@ -122,10 +123,19 @@ export default function usePeopleGroups({ pushToast, enabled, catalogKey, settin
     try {
       return await action();
     } catch (error) {
-      pushToast?.({ title: failTitle, message: error?.message || String(error), ttl: 6000, tone: "error" });
+      const { message, stale } = peopleError(error, t);
+      if (stale) {
+        void load();
+      }
+      pushToast?.({
+        title: failTitle,
+        message,
+        ttl: 6000,
+        tone: "error",
+      });
       throw error;
     }
-  }, [pushToast]);
+  }, [load, pushToast, t]);
 
   const rename = useCallback((groupId, name) => run(async () => {
     const updated = await api.renamePeopleGroup({ groupId, name });
